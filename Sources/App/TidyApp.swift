@@ -17,6 +17,19 @@ struct TidyApp: App {
     @AppStorage("showMenuBar") private var showMenuBar = true
 
     var body: some Scene {
+        #if TIDYHACK
+        WindowGroup(Brand.name, id: "main") {
+            NativeRootView()
+        }
+        .commands { CommandGroup(replacing: .newItem) {} }
+
+        MenuBarExtra(isInserted: $showMenuBar) {
+            NMenuBarView(hub: hub)
+        } label: {
+            NMenuBarLabel(hub: hub)
+        }
+        .menuBarExtraStyle(.window)
+        #else
         WindowGroup(Brand.name, id: "main") {
             RootView()
                 .preferredColorScheme(.dark)
@@ -30,6 +43,7 @@ struct TidyApp: App {
             MenuBarLabel(hub: hub)
         }
         .menuBarExtraStyle(.window)
+        #endif
 
         Settings {
             SettingsView()

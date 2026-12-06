@@ -3,7 +3,7 @@
 # TidyHack
 
 TidyMac for OpenCore hackintoshes on Intel **Alder / Raptor Lake** laptops (built and tested around a ThinkPad T14 Gen 4,
-i5-1345U). Everything TidyMac has, plus three pages for the hackintosh power stack. **Intel (x86_64) only**, macOS 13+.
+i5-1345U). Same monitoring and maintenance features as TidyMac, in a plain native macOS interface (standard controls, Swift Charts, system colors, follows light/dark mode), plus three pages for the hackintosh power stack. **Intel (x86_64) only**, macOS 13+.
 
 ## Hackintosh pages
 

@@ -26,7 +26,7 @@ targets:
     sources:
       - path: Sources/App
       - path: Sources/Core
-      - path: Sources/UI
+      - path: Sources/UINative
       - path: Sources/Shared
       - path: Sources/Bridge
       - path: Resources/Assets.xcassets

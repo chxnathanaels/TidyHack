@@ -48,6 +48,46 @@ private struct WRing: View {
     }
 }
 
+#if TIDYHACK
+/// Plain system-styled widget for TidyHack.
+struct TidyWidgetView: View {
+    var entry: TidyEntry
+    @Environment(\.widgetFamily) var family
+
+    private func gauge(_ v: Double, _ symbol: String) -> some View {
+        Gauge(value: min(1, max(0, v))) { Image(systemName: symbol) } currentValueLabel: { Text("\(Int(v * 100))") }
+            .gaugeStyle(.accessoryCircularCapacity)
+    }
+
+    var body: some View {
+        let s = entry.snap
+        let content = Group {
+            if family == .systemSmall {
+                VStack(spacing: 8) {
+                    HStack(spacing: 8) { gauge(s.cpu, "cpu"); gauge(s.memory, "memorychip") }
+                    Text(s.temperature.map { "\(Int($0)) °C" } ?? "–").font(.headline).monospacedDigit()
+                }
+            } else {
+                HStack(spacing: 14) {
+                    gauge(s.cpu, "cpu")
+                    gauge(s.memory, "memorychip")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label(s.temperature.map { "\(Int($0)) °C" } ?? "–", systemImage: "thermometer.medium")
+                        Label(s.battery.map { "\(Int($0 * 100))%" } ?? "AC", systemImage: s.charging ? "bolt.fill" : "battery.75percent")
+                        Label(String(format: "%.0f GB free", s.diskFree / 1e9), systemImage: "internaldrive")
+                    }
+                    .font(.callout).monospacedDigit()
+                }
+            }
+        }
+        if #available(macOS 14.0, *) {
+            content.containerBackground(.background, for: .widget)
+        } else {
+            content.padding()
+        }
+    }
+}
+#else
 struct TidyWidgetView: View {
     var entry: TidyEntry
     @Environment(\.widgetFamily) var family
@@ -87,6 +127,8 @@ struct TidyWidgetView: View {
         }
     }
 }
+
+#endif
 
 @main
 struct TidyWidget: Widget {
