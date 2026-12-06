@@ -30,8 +30,10 @@ jobs:
           lipo -archs "$APP/Contents/MacOS/TidyHack"
           for a in x86_64; do lipo -archs "$APP/Contents/MacOS/TidyHack" | grep -q $a; done
           ls "$APP/Contents/PlugIns"
-          codesign --force --deep --sign - "$APP"
-          codesign -dv "$APP" 2>&1 | head -5
+          codesign -dv "$APP" 2>&1 | grep -E "Format|Signature"
+          echo "--- app entitlements"; codesign -d --entitlements - --xml "$APP" 2>/dev/null | plutil -p - || true
+          echo "--- widget entitlements"; codesign -d --entitlements - --xml "$APP"/Contents/PlugIns/*.appex 2>/dev/null | plutil -p - | tee /tmp/w.txt
+          grep -q "app-sandbox" /tmp/w.txt
       - name: Package
         run: |
           mkdir -p release

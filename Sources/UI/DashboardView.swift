@@ -109,11 +109,10 @@ struct DashboardView: View {
     }
 }
 
-/// A little face that reacts to how busy and hot the Mac is.
+/// A little face that reacts to how busy and hot the Mac is (blinks every few seconds).
 struct MoodFace: View {
     var load: Double
     var temp: Double?
-    @State private var blink = false
 
     private var mood: (String, LinearGradient) {
         let hot = (temp ?? 40) > 85
@@ -123,16 +122,13 @@ struct MoodFace: View {
     }
 
     var body: some View {
-        ZStack {
-            Circle().fill(mood.1).frame(width: 64, height: 64)
-                .shadow(color: Tidy.pink.opacity(0.5), radius: 12)
-            Image(systemName: mood.0).font(.system(size: 34, weight: .bold)).foregroundStyle(.white)
-                .scaleEffect(y: blink ? 0.1 : 1)
-        }
-        .onAppear {
-            Timer.scheduledTimer(withTimeInterval: 3.5, repeats: true) { _ in
-                withAnimation(.easeInOut(duration: 0.12)) { blink = true }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { withAnimation(.easeInOut(duration: 0.12)) { blink = false } }
+        TimelineView(.animation(minimumInterval: 1 / 15)) { tl in
+            let blink = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3.5) < 0.15
+            ZStack {
+                Circle().fill(mood.1).frame(width: 64, height: 64)
+                    .shadow(color: Tidy.pink.opacity(0.5), radius: 12)
+                Image(systemName: mood.0).font(.system(size: 34, weight: .bold)).foregroundStyle(.white)
+                    .scaleEffect(y: blink ? 0.1 : 1)
             }
         }
     }
