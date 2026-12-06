@@ -109,8 +109,8 @@ enum MemoryMonitor {
         }
         if kr == KERN_SUCCESS {
             let page = Double(vm_kernel_page_size)
-            let internal = Double(stats.internal_page_count) - Double(stats.purgeable_count)
-            s.app = max(0, internal) * page
+            let appPages = Double(stats.internal_page_count) - Double(stats.purgeable_count)
+            s.app = max(0, appPages) * page
             s.wired = Double(stats.wire_count) * page
             s.compressed = Double(stats.compressor_page_count) * page
             s.cached = (Double(stats.external_page_count) + Double(stats.purgeable_count)) * page
