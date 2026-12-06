@@ -394,16 +394,17 @@ struct SensorsView: View {
 
 struct SpinningFan: View {
     var rpm: Double
-    @State private var angle = 0.0
+    @State private var spin = false
 
     var body: some View {
-        TimelineView(.animation) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
-            Image(systemName: "fanblades.fill")
-                .font(.system(size: 40, weight: .bold))
-                .foregroundStyle(Tidy.cool)
-                .rotationEffect(.degrees(t * min(rpm, 6000) / 10))
-        }
-        .frame(width: 56, height: 56)
+        // One turn per (60 / visual rpm) s; capped so it reads as "fast" without strobing.
+        let turn = rpm > 50 ? max(0.25, 60 / min(rpm / 10, 240)) : 0
+        Image(systemName: "fanblades.fill")
+            .font(.system(size: 40, weight: .bold))
+            .foregroundStyle(Tidy.cool)
+            .rotationEffect(.degrees(spin ? 360 : 0))
+            .animation(turn > 0 ? .linear(duration: turn).repeatForever(autoreverses: false) : .default, value: spin)
+            .frame(width: 56, height: 56)
+            .onAppear { spin = turn > 0 }
     }
 }

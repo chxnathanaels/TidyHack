@@ -163,15 +163,12 @@ struct BubblePack: View {
     var body: some View {
         GeometryReader { geo in
             let laid = layout(in: geo.size)
-            TimelineView(.animation(minimumInterval: 1 / 30)) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                ZStack {
-                    ForEach(Array(laid.enumerated()), id: \.element.0.id) { i, pair in
-                        let (item, rect) = pair
-                        Bubble(item: item, diameter: rect.width)
-                            .position(x: rect.midX, y: rect.midY + CGFloat(sin(t * 1.2 + Double(i))) * 4)
-                            .onTapGesture { onTap(item) }
-                    }
+            ZStack {
+                ForEach(Array(laid.enumerated()), id: \.element.0.id) { i, pair in
+                    let (item, rect) = pair
+                    Bubble(item: item, diameter: rect.width, phase: Double(i))
+                        .position(x: rect.midX, y: rect.midY)
+                        .onTapGesture { onTap(item) }
                 }
             }
         }
@@ -210,8 +207,10 @@ struct BubblePack: View {
 private struct Bubble: View {
     var item: BubbleItem
     var diameter: CGFloat
+    var phase: Double = 0
     @State private var hover = false
     @State private var appeared = false
+    @State private var bob = false
 
     var body: some View {
         ZStack {
@@ -231,11 +230,16 @@ private struct Bubble: View {
             .padding(8)
         }
         .frame(width: diameter, height: diameter)
+        .offset(y: bob ? -4 : 4)
+        .animation(.easeInOut(duration: 2.2 + phase.truncatingRemainder(dividingBy: 3) * 0.4).repeatForever(autoreverses: true), value: bob)
         .scaleEffect(appeared ? (hover ? 1.08 : 1) : 0.2)
         .opacity(appeared ? 1 : 0)
         .animation(.spring(response: 0.5, dampingFraction: 0.6), value: hover)
         .onHover { hover = $0 }
-        .onAppear { withAnimation(.spring(response: 0.7, dampingFraction: 0.55).delay(Double.random(in: 0...0.3))) { appeared = true } }
+        .onAppear {
+            withAnimation(.spring(response: 0.7, dampingFraction: 0.55).delay(Double.random(in: 0...0.3))) { appeared = true }
+            bob = true
+        }
     }
 }
 

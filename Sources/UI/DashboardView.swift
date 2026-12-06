@@ -113,6 +113,8 @@ struct DashboardView: View {
 struct MoodFace: View {
     var load: Double
     var temp: Double?
+    @State private var blink = false
+    private let tick = Timer.publish(every: 3.5, on: .main, in: .common).autoconnect()
 
     private var mood: (String, LinearGradient) {
         let hot = (temp ?? 40) > 85
@@ -122,14 +124,15 @@ struct MoodFace: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 15)) { tl in
-            let blink = tl.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 3.5) < 0.15
-            ZStack {
-                Circle().fill(mood.1).frame(width: 64, height: 64)
-                    .shadow(color: Tidy.pink.opacity(0.5), radius: 12)
-                Image(systemName: mood.0).font(.system(size: 34, weight: .bold)).foregroundStyle(.white)
-                    .scaleEffect(y: blink ? 0.1 : 1)
-            }
+        ZStack {
+            Circle().fill(mood.1).frame(width: 64, height: 64)
+                .shadow(color: Tidy.pink.opacity(0.5), radius: 12)
+            Image(systemName: mood.0).font(.system(size: 34, weight: .bold)).foregroundStyle(.white)
+                .scaleEffect(y: blink ? 0.1 : 1)
+        }
+        .onReceive(tick) { _ in
+            withAnimation(.easeInOut(duration: 0.1)) { blink = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) { withAnimation(.easeInOut(duration: 0.1)) { blink = false } }
         }
     }
 }

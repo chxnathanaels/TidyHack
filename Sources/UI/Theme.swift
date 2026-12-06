@@ -31,24 +31,28 @@ enum Tidy {
 }
 
 /// Purple → blue gradient with slow-drifting orange and pink glows.
+/// Driven by repeat-forever animations (render server), not per-frame SwiftUI redraws, to stay cheap on battery.
 struct TidyBackground: View {
+    @State private var drift = false
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20)) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate
-            GeometryReader { geo in
-                let w = geo.size.width, h = geo.size.height
-                ZStack {
-                    LinearGradient(colors: [Tidy.deep, Tidy.violet, Tidy.blue], startPoint: .topLeading, endPoint: .bottomTrailing)
-                    blob(Tidy.orange, size: w * 0.55)
-                        .position(x: w * (0.80 + 0.06 * sin(t / 7)), y: h * (0.18 + 0.05 * cos(t / 9)))
-                    blob(Tidy.pink, size: w * 0.60)
-                        .position(x: w * (0.15 + 0.07 * cos(t / 8)), y: h * (0.85 + 0.05 * sin(t / 6)))
-                    blob(Tidy.lilac, size: w * 0.45)
-                        .position(x: w * (0.50 + 0.08 * sin(t / 11)), y: h * (0.50 + 0.06 * cos(t / 10)))
-                }
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            ZStack {
+                LinearGradient(colors: [Tidy.deep, Tidy.violet, Tidy.blue], startPoint: .topLeading, endPoint: .bottomTrailing)
+                blob(Tidy.orange, size: w * 0.55)
+                    .position(x: w * (drift ? 0.86 : 0.74), y: h * (drift ? 0.13 : 0.23))
+                    .animation(.easeInOut(duration: 14).repeatForever(autoreverses: true), value: drift)
+                blob(Tidy.pink, size: w * 0.60)
+                    .position(x: w * (drift ? 0.08 : 0.22), y: h * (drift ? 0.90 : 0.80))
+                    .animation(.easeInOut(duration: 17).repeatForever(autoreverses: true), value: drift)
+                blob(Tidy.lilac, size: w * 0.45)
+                    .position(x: w * (drift ? 0.58 : 0.42), y: h * (drift ? 0.44 : 0.56))
+                    .animation(.easeInOut(duration: 21).repeatForever(autoreverses: true), value: drift)
             }
         }
         .ignoresSafeArea()
+        .onAppear { drift = true }
     }
 
     private func blob(_ c: Color, size: CGFloat) -> some View {
@@ -56,6 +60,7 @@ struct TidyBackground: View {
             .fill(RadialGradient(colors: [c.opacity(0.55), c.opacity(0)], center: .center, startRadius: 0, endRadius: size / 2))
             .frame(width: size, height: size)
             .blendMode(.screen)
+            .drawingGroup()
     }
 }
 

@@ -91,9 +91,16 @@ struct ConfettiView: View {
     @State private var start = Date()
 
     var body: some View {
+        Group {
+            if active { burst }
+        }
+        .allowsHitTesting(false)
+        .onChange(of: active) { on in if on { start = Date() } }
+    }
+
+    private var burst: some View {
         TimelineView(.animation) { tl in
             Canvas { ctx, size in
-                guard active else { return }
                 let t = tl.date.timeIntervalSince(start)
                 if t > 2.2 { DispatchQueue.main.async { active = false }; return }
                 let colors: [Color] = [Tidy.orange, Tidy.pink, Tidy.lilac, Tidy.cyan, Tidy.mint]
@@ -109,8 +116,6 @@ struct ConfettiView: View {
                 }
             }
         }
-        .allowsHitTesting(false)
-        .onChange(of: active) { on in if on { start = Date() } }
     }
 }
 
